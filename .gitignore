@@ -1,0 +1,4 @@
+.env
+referencia/
+__pycache__/
+rodar-termux.sh

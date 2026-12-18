@@ -1,0 +1,11 @@
+services:
+  ln-pocket:
+    build: .
+    container_name: ln-pocket
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "${PORT:-5000}:${PORT:-5000}"
+    # Se o nó (phoenixd/LND/CLN) roda no host, descomente:
+    # extra_hosts:
+    #   - "host.docker.internal:host-gateway"
