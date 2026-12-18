@@ -159,3 +159,9 @@ Reinicie o celular e confira o `/health` depois de alguns minutos.
   de fora, só com VPN/Tailscale.
 - **Saldo e liquidez**: phoenixd cria canais automaticamente, com taxa
   na primeira liquidez. Comece com pouco, teste, depois aumente.
+
+---
+
+Decisão de foco (2026-12-18): no início, só phoenixd. LND Neutrino,
+Alby Hub/LDK e CLN ficam pra depois — o tutorial e o suporte começam
+pelo caminho mais leve pro celular do comerciante.
