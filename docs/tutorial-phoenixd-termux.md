@@ -165,3 +165,21 @@ Reinicie o celular e confira o `/health` depois de alguns minutos.
 Decisão de foco (2026-12-18): no início, só phoenixd. LND Neutrino,
 Alby Hub/LDK e CLN ficam pra depois — o tutorial e o suporte começam
 pelo caminho mais leve pro celular do comerciante.
+
+## Quanto custa montar o canal (taxas ACINQ, dez/2026)
+
+Não são 20 mil sats fixos:
+
+- Criar o canal: 1.000 sats, uma vez só.
+- Receber sem liquidez de entrada suficiente: 1% do valor + taxa de
+  mineração do splice que amplia o canal (mínimo citado de 3.000 sats
+  nessa taxa — recebimento pequeno sem canal sai caro).
+- Receber cabendo na capacidade: grátis. Enviar: 0,4% + 4 sats.
+
+Os "20 mil" aparecem no primeiro recebimento grande: 2 milhões de sats
+de primeira = 20 mil de taxa de liquidez (1%) + 1.000 do canal +
+mineração.
+
+Pro comerciante: monte a capacidade uma vez, num tamanho que caiba no
+movimento da loja (liquidez de entrada adiantada), e depois receber
+dentro dela é grátis — em vez de pagar splice a cada venda grande.
