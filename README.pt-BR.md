@@ -98,3 +98,30 @@ Tudo por variável de ambiente; veja o [.env.example](.env.example).
 
 MIT. Inspirado e derivado das ideias do
 [LNbits](https://github.com/lnbits/lnbits) (MIT); veja o [LICENSE](LICENSE).
+
+## Arquitetura
+
+### Um celular só: nó + frente de caixa
+
+O comerciante roda tudo num celular Android só: phoenixd e LN Pocket
+lado a lado no Termux, com o app KIX Pocket POS como frente de caixa.
+O app pede a invoice ao LN Pocket com uma chave local só-invoice; o
+LN Pocket chama o phoenixd com a senha do nó, que nunca sai do Termux
+e nunca chega ao app do caixa.
+
+![Arquitetura um celular](docs/diagrama-ln-pocket.png)
+
+### Loja: um nó, vários caixas
+
+O mesmo celular atende a loja inteira pela rede local. O LN Pocket
+escuta em `0.0.0.0:5050` com IP fixo reservado no roteador (por
+exemplo `192.168.0.50`). PCs rodam o KIX-WEB-POS no navegador e
+celulares de funcionários rodam o KIX Pocket POS, todos apontando pro
+celular-servidor com a chave só-invoice. Celular de funcionário
+roubado só gera QR que paga pra loja; a senha do phoenixd fica só no
+celular-servidor, guardado no fundo da loja sempre na tomada.
+
+Cuidados: IP fixo pro celular-servidor, nunca expor a porta pra
+internet (fora só com VPN/Tailscale) e wake-lock no Termux.
+
+![Arquitetura loja rede local](docs/diagrama-ln-pocket-rede-local.png)

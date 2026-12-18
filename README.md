@@ -96,3 +96,31 @@ Everything is environment variables; see [.env.example](.env.example).
 
 MIT. Inspired by and derived from the ideas in
 [LNbits](https://github.com/lnbits/lnbits) (MIT); see [LICENSE](LICENSE).
+
+## Architecture
+
+### One phone: node + counter
+
+A merchant can run everything on a single Android phone: phoenixd and
+LN Pocket side by side in Termux, with the KIX Pocket POS app as the
+counter. The app asks LN Pocket for an invoice using a local
+invoice-only key; LN Pocket calls phoenixd with the node password,
+which never leaves Termux and never reaches the counter app.
+
+![One phone architecture](docs/diagrama-ln-pocket.png)
+
+### Shop: one node, many counters
+
+The same phone can serve the whole shop over the local network.
+LN Pocket listens on `0.0.0.0:5050` with a fixed IP reserved on the
+router (for example `192.168.0.50`). PCs run KIX-WEB-POS in the
+browser and staff phones run KIX Pocket POS, all pointing at the
+server phone with the invoice-only key. A stolen staff phone can only
+generate QR codes that pay the shop; the phoenixd password stays on
+the server phone, kept plugged in at the back of the shop.
+
+Care: reserve a fixed IP for the server phone, never expose the port
+to the internet (outside access only through VPN/Tailscale), and keep
+the server phone charging with a Termux wake-lock.
+
+![Shop local network architecture](docs/diagrama-ln-pocket-rede-local.png)
