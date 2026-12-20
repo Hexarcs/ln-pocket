@@ -1,0 +1,124 @@
+# Tutorial: phoenixd + LN Pocket + KIX Pocket POS no Termux (proot Debian)
+
+Um celular Android vira nó Lightning e frente de caixa ao mesmo tempo:
+**phoenixd** (nó) → **LN Pocket** (API de invoices) → **KIX Pocket POS** (app de cobrança).
+Sem LNbits, sem servidor externo.
+
+## Pré-requisitos
+
+- Termux instalado, com proot Debian: `proot-distro install debian`
+- KIX Pocket POS instalado (Play Store)
+- Seed de 12 palavras do phoenixd (existente ou nova) — **nunca cole a seed em chat/print**
+
+## 1. Entrar no proot e clonar o LN Pocket
+
+```bash
+proot-distro login debian
+apt update && apt install -y git python3 wget unzip curl
+git clone https://github.com/Hexarcs/ln-pocket.git
+cd ln-pocket
+cp .env.example .env
+```
+
+## 2. Testar com backend fake (opcional, recomendado)
+
+```bash
+sed -i 's/^BACKEND=.*/BACKEND=fake/' .env
+sed -i 's/^API_KEY=.*/API_KEY=teste123/' .env
+set -a; . ./.env; set +a
+python3 app.py
+```
+
+> A `API_KEY` **você inventa** — o servidor não gera. Use a mesma chave no app.
+> Pra valer, gere uma forte: `openssl rand -hex 24`.
+
+Em outra sessão do Termux (arrasta da borda esquerda → New session):
+
+```bash
+curl -H "X-Api-Key: teste123" http://127.0.0.1:5000/health
+# {"ok": true, "backend": "fake"}
+```
+
+## 3. Instalar o phoenixd e restaurar a seed
+
+```bash
+cd ~
+wget https://github.com/ACINQ/phoenixd/releases/download/v0.9.5/phoenixd-0.9.5-linux-arm64.zip
+unzip -j phoenixd-0.9.5-linux-arm64.zip
+chmod +x phoenixd phoenix-cli
+mkdir -p ~/.phoenix
+printf 'Digite as 12 palavras: '
+read -rs SEED
+echo
+printf '%s\n' "$SEED" > ~/.phoenix/seed.dat
+chmod 600 ~/.phoenix/seed.dat
+unset SEED
+./phoenixd --agree-to-terms-of-service
+```
+
+- `read -rs` não mostra as palavras na tela.
+- Garanta que **nenhuma outra instância** com a mesma seed esteja rodando
+  (Phoenix mobile ou outro phoenixd) — seed compartilhada causa falha e pode
+  dar force-close do canal.
+- Sucesso = log com `connected to lightning peer` e
+  `listening on http://0.0.0.0:9740`. Deixe essa sessão rodando.
+
+## 4. Ligar o LN Pocket no phoenixd (sem mostrar senha)
+
+Em outra sessão do proot. O script pega a senha **limitada** do phoenixd
+(só cria invoice, não paga — frente de caixa separada do cofre) direto do
+`phoenix.conf` pro `.env`, sem exibir nada:
+
+```bash
+cd ~/ln-pocket
+python3 - <<'PY'
+import pathlib,re
+conf=pathlib.Path.home().joinpath('.phoenix/phoenix.conf').read_text()
+pw=re.search(r'^http-password-limited-access=(.+)$',conf,re.M).group(1).strip()
+p=pathlib.Path('.env'); t=p.read_text()
+for k,v in [('BACKEND','phoenixd'),('PHOENIXD_URL','http://127.0.0.1:9740'),('PHOENIXD_PASSWORD',pw)]:
+    t=re.sub(rf'^{k}=.*$',f'{k}={v}',t,flags=re.M)
+p.write_text(t)
+print('ok, senha limitada gravada sem mostrar')
+PY
+chmod 600 .env
+```
+
+Reinicie o LN Pocket (Ctrl+C na sessão dele) e suba de novo:
+
+```bash
+set -a; . ./.env; set +a
+python3 app.py
+# ln-pocket backend=phoenixd porta=5000
+```
+
+Confira: `curl -H "X-Api-Key: teste123" http://127.0.0.1:5000/health`
+→ `{"ok": true, "backend": "phoenixd"}`
+
+## 5. Configurar o KIX Pocket POS
+
+No app, engrenagem de configuração:
+
+- **URL:** `http://127.0.0.1:5000`
+- **API key:** a mesma do `.env` (ex.: `teste123` — troque por uma forte)
+
+Toque em **Testar conexão** → ✅. Gere uma cobrança: a invoice já é real,
+do teu phoenixd. Receber pode cobrar taxa de liquidez da ACINQ se passar da
+capacidade inbound do canal.
+
+## Problemas comuns
+
+| Sintoma | Causa / solução |
+|---|---|
+| `chave inválida` | App reiniciado sem recarregar o `.env`: Ctrl+C, `set -a; . ./.env; set +a`, sobe de novo |
+| Teste de conexão falha com lista `[{...}]` | LN Pocket antigo: `git pull` e reinicia (lista agora vem como objeto `{"data":[...]}`) |
+| App fecha ao gerar invoice | KIX Pocket POS < 1.0.2: QR não cabia invoice longa do phoenixd. Atualize |
+| `mnemonic code cannot be empty` | Enter apertado antes de digitar a seed; repita só a parte do `read -rs` |
+| Download do phoenixd travado | Rede lenta; aguarde ou tente `curl -L -o phoenixd.zip <url>` |
+
+## Segurança
+
+- Seed só no aparelho, arquivo `600`, nunca em chat/print/Git.
+- Senha limitada do phoenixd no `.env` (`600`); a senha completa nunca sai do `phoenix.conf`.
+- LN Pocket só recebe (`out:true` é recusado) e escuta local; não exponha a porta 5000 na internet.
+- Troque a `API_KEY` de teste por uma forte antes de usar pra valer.
