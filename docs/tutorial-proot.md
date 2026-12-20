@@ -63,6 +63,29 @@ unset SEED
 - Sucesso = log com `connected to lightning peer` e
   `listening on http://0.0.0.0:9740`. Deixe essa sessão rodando.
 
+### Sem seed ainda? Carteira nova
+
+Se você **não tem seed**, pule a parte do `read -rs` e suba o phoenixd
+direto: na primeira vez ele **gera uma seed nova** e salva em
+`~/.phoenix/seed.dat` sozinho.
+
+```bash
+mkdir -p ~/.phoenix
+./phoenixd --agree-to-terms-of-service
+```
+
+- Faça backup das 12 palavras: pare o phoenixd (Ctrl+C), veja o arquivo
+  só você, sem print/chat — `cat ~/.phoenix/seed.dat` — anote em papel
+  e guarde. Quem tem a seed tem o dinheiro; perdeu o celular sem backup,
+  perdeu o saldo.
+- Carteira nova começa **sem canal**. Os primeiros pagamentos recebidos
+  servem pra **abrir o canal** com a ACINQ: a taxa de abertura/liquidez
+  é descontada desses primeiros recebimentos (o log mostra
+  `autoLiquidity` e a taxa aplicada), então o primeiro valor que cai
+  pode vir menor que o cobrado — ou só "virar canal" se for pequeno.
+  Depois do canal aberto, receber dentro da capacidade dele é sem essa
+  taxa; passar da capacidade inbound cobra liquidez de novo.
+
 ## 4. Ligar o LN Pocket no phoenixd (sem mostrar senha)
 
 Em outra sessão do proot. O script pega a senha **limitada** do phoenixd
@@ -105,6 +128,43 @@ No app, engrenagem de configuração:
 Toque em **Testar conexão** → ✅. Gere uma cobrança: a invoice já é real,
 do teu phoenixd. Receber pode cobrar taxa de liquidez da ACINQ se passar da
 capacidade inbound do canal.
+
+## 6. Religar depois de fechar o Termux / reiniciar o celular
+
+A seed **não** se digita de novo: ela já ficou salva em
+`~/.phoenix/seed.dat` (passo 3), e o phoenixd lê ela e o
+`~/.phoenix/phoenix.conf` sozinho ao subir.
+
+Sessão 1 do Termux (nó):
+
+```bash
+proot-distro login debian
+~/phoenixd
+# esperar: connected to lightning peer + listening on http://0.0.0.0:9740
+# deixar essa sessão aberta e rodando
+```
+
+Sessão 2 do Termux (arrasta da borda esquerda → New session), API:
+
+```bash
+proot-distro login debian
+cd ~/ln-pocket
+set -a; . ./.env; set +a
+python3 app.py
+# ln-pocket backend=phoenixd porta=5000
+```
+
+Confira antes de cobrar: no KIX Pocket POS, **Testar conexão** → ✅
+(ou `curl -H "X-Api-Key: SUA_CHAVE" http://127.0.0.1:5000/health`
+→ `{"ok": true, "backend": "phoenixd"}`).
+
+- Ordem importa: phoenixd primeiro, LN Pocket depois. Se inverter, o
+  teste de conexão falha até o nó subir.
+- Não suba um segundo phoenixd/Phoenix com a mesma seed em outro
+  aparelho ao mesmo tempo (ver aviso do passo 3).
+- Pra o Android não matar as sessões com a tela apagada, rode
+  `termux-wake-lock` numa sessão do Termux (fora do proot) antes de
+  começar; `termux-wake-unlock` libera depois.
 
 ## Problemas comuns
 
