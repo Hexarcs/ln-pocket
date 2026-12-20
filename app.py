@@ -160,7 +160,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(401, {"detail": "chave inválida"})
         if path == "/api/v1/payments":
             items = sorted(INVOICES.values(), key=lambda i: -i["created"])[:50]
-            return self.reply(200, items)
+            # LNbits novo devolve objeto; clientes (Pocket POS) esperam objeto
+            return self.reply(200, {"data": items})
         if path.startswith("/api/v1/payments/"):
             h = path.rsplit("/", 1)[-1]
             try:
