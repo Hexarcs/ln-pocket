@@ -7,6 +7,10 @@ Sem LNbits, sem servidor externo.
 ## Pré-requisitos
 
 - Termux instalado, com proot Debian: `proot-distro install debian`
+- **Wake-lock pra estabilidade:** rode `termux-wake-lock` numa sessão do
+  Termux (fora do proot) sempre que o caixa for operar — sem ele, o
+  Android pode suspender/matar as sessões com a tela apagada e o nó cai
+  no meio do expediente. `termux-wake-unlock` libera quando fechar.
 - KIX Pocket POS instalado (Play Store)
 - Seed de 12 palavras do phoenixd (existente ou nova) — **nunca cole a seed em chat/print**
 
