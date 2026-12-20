@@ -74,7 +74,7 @@ Tudo por variável de ambiente; veja o [.env.example](.env.example).
 
 | Variável | Significado |
 |---|---|
-| `API_KEY` | Chave que o cliente manda em `X-Api-Key` |
+| `API_KEY` | Chave que **você inventa** (forte, ex.: `openssl rand -hex 24`); o servidor não gera. Use a mesma no cliente/app, que a manda em `X-Api-Key` |
 | `PORT` | Porta HTTP (padrão 5000) |
 | `BACKEND` | `phoenixd` \| `lnd` \| `cln` \| `lnbits` \| `fake` |
 | `PHOENIXD_URL`, `PHOENIXD_PASSWORD` | API HTTP do phoenixd (senha do `phoenix.conf`) |

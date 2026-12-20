@@ -72,7 +72,7 @@ Everything is environment variables; see [.env.example](.env.example).
 
 | Variable | Meaning |
 |---|---|
-| `API_KEY` | Key clients must send as `X-Api-Key` |
+| `API_KEY` | Key **you invent** (strong, e.g. `openssl rand -hex 24`); the server does not generate one. Use the same key in the client/app, sent as `X-Api-Key` |
 | `PORT` | HTTP port (default 5000) |
 | `BACKEND` | `phoenixd` \| `lnd` \| `cln` \| `lnbits` \| `fake` |
 | `PHOENIXD_URL`, `PHOENIXD_PASSWORD` | phoenixd HTTP API (password from `phoenix.conf`) |
