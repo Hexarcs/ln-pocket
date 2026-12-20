@@ -166,6 +166,25 @@ Confira antes de cobrar: no KIX Pocket POS, **Testar conexão** → ✅
   `termux-wake-lock` numa sessão do Termux (fora do proot) antes de
   começar; `termux-wake-unlock` libera depois.
 
+## Opcional: LNbits completo em outra máquina (cofre e extrato)
+
+O LN Pocket é só frente de caixa: cria invoice e confirma pagamento.
+Ele **não** mostra saldo, extrato nem movimenta fundos — e ficar dando
+comando no proot toda hora não é viável pro dono do comércio.
+
+Se quiser acompanhar saldo e movimentar os fundos com tela amigável,
+instale o **LNbits completo em outra máquina** (PC/servidor da loja)
+apontando pro mesmo phoenixd como backend de funding. Aí:
+
+- **Celular (frente de caixa):** phoenixd + LN Pocket + Pocket POS,
+  só recebendo, com a senha limitada.
+- **Outra máquina (cofre):** LNbits com a senha completa do phoenixd,
+  pra ver saldo/extrato, pagar fornecedor e sacar.
+
+A separação é de propósito: se o celular do caixa for roubado, o ladrão
+só consegue gerar invoice — não esvazia a carteira. A senha completa
+fica só na máquina do cofre, nunca no aparelho do balcão.
+
 ## Problemas comuns
 
 | Sintoma | Causa / solução |
