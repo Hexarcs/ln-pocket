@@ -8,13 +8,19 @@ same time: **phoenixd** (node) → **LN Pocket** (invoice API) →
 
 ## Prerequisites
 
-- Termux installed, with proot Debian: `proot-distro install debian`
+- Termux installed — **recommended from F-Droid** (the Play Store build
+  is old and unmaintained; the F-Droid one is current), with proot
+  Debian: `proot-distro install debian`
 - **Wake-lock for stability:** run `termux-wake-lock` in a Termux session
   (outside the proot) whenever the checkout is operating — without it,
   Android may suspend/kill the sessions with the screen off and the node
   goes down in the middle of the workday. `termux-wake-unlock` releases
   it when you close.
-- KIX Pocket POS installed (Play Store)
+- KIX Pocket POS installed (Play Store, or from **Hexarcs' own F-Droid
+  repository**: add
+  `https://hexarcs.com.br/static/fdroid/repo?fingerprint=C59E6743600F147C3F9816CEBAA807BD883FB32B0A9E31FED82B22C90B991D6E`
+  in the F-Droid app and install from there — without adding the repo,
+  searching "kix" on F-Droid finds nothing)
 - A 12-word phoenixd seed (existing or new) — **never paste the seed in chat/screenshots**
 
 ## 1. Enter the proot and clone LN Pocket

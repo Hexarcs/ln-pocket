@@ -8,12 +8,18 @@ Sem LNbits, sem servidor externo.
 
 ## Pré-requisitos
 
-- Termux instalado, com proot Debian: `proot-distro install debian`
+- Termux instalado — **recomendado baixar do F-Droid** (a versão da Play
+  Store é antiga e sem manutenção; a do F-Droid é a atual), com proot
+  Debian: `proot-distro install debian`
 - **Wake-lock pra estabilidade:** rode `termux-wake-lock` numa sessão do
   Termux (fora do proot) sempre que o caixa for operar — sem ele, o
   Android pode suspender/matar as sessões com a tela apagada e o nó cai
   no meio do expediente. `termux-wake-unlock` libera quando fechar.
-- KIX Pocket POS instalado (Play Store)
+- KIX Pocket POS instalado (Play Store, ou pelo **repositório F-Droid
+  próprio da Hexarcs**: adicione
+  `https://hexarcs.com.br/static/fdroid/repo?fingerprint=C59E6743600F147C3F9816CEBAA807BD883FB32B0A9E31FED82B22C90B991D6E`
+  no app do F-Droid e instale por lá — sem o repo adicionado, buscar
+  "kix" no F-Droid não encontra)
 - Seed de 12 palavras do phoenixd (existente ou nova) — **nunca cole a seed em chat/print**
 
 ## 1. Entrar no proot e clonar o LN Pocket
