@@ -1,5 +1,7 @@
 # Tutorial: phoenixd + LN Pocket + KIX Pocket POS no Termux (proot Debian)
 
+🇺🇸 English version: [tutorial-proot.en.md](tutorial-proot.en.md)
+
 Um celular Android vira nó Lightning e frente de caixa ao mesmo tempo:
 **phoenixd** (nó) → **LN Pocket** (API de invoices) → **KIX Pocket POS** (app de cobrança).
 Sem LNbits, sem servidor externo.
