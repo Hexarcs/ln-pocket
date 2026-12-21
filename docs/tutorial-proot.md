@@ -235,6 +235,6 @@ real do phoenixd: essa é a vitrine do cofre.
 ## Segurança
 
 - Seed só no aparelho, arquivo `600`, nunca em chat/print/Git.
-- Senha limitada do phoenixd no `.env` (`600`); a senha completa nunca sai do `phoenix.conf`.
+- Senha limitada do phoenixd no `.env` (`600`); a senha completa só sai pra máquina do cofre (LNbits), nunca fica no celular do caixa nem em chat/print/Git.
 - LN Pocket só recebe (`out:true` é recusado) e escuta local; não exponha a porta 5000 na internet.
 - Troque a `API_KEY` de teste por uma forte antes de usar pra valer.
