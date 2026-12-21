@@ -189,6 +189,39 @@ A separação é de propósito: se o celular do caixa for roubado, o ladrão
 só consegue gerar invoice — não esvazia a carteira. A senha completa
 fica só na máquina do cofre, nunca no aparelho do balcão.
 
+### Ligando o LNbits no phoenixd pela GUI (rede local)
+
+Este tutorial assume **rede local**: celular e máquina do LNbits no
+mesmo Wi-Fi/cabo da loja. Pegue o IP local do celular (Configurações →
+Wi-Fi → detalhes da rede, algo como `192.168.0.50`) e confira o alcance
+antes, de qualquer máquina da rede:
+
+```bash
+curl -i http://192.168.0.50:9740/getinfo
+# HTTP 401 = alcançou o phoenixd, só falta autenticação. Timeout = IP/rede errados.
+curl -u :SUA_SENHA_COMPLETA http://192.168.0.50:9740/getinfo
+# JSON com saldo/canais = senha certa
+```
+
+A senha completa é o `http-password` que o phoenixd gera sozinho em
+`~/.phoenix/phoenix.conf` (não confunda com a limitada do LN Pocket).
+
+No LNbits, logado como **superuser** → **Admin** → **Funding Sources**:
+
+- **Funding source:** Phoenixd
+- **Endpoint:** `http://192.168.0.50:9740` (IP local do celular)
+- **Key:** a senha completa (`http-password`)
+- **Data Directory:** vazio
+
+Salve e **reinicie o LNbits** (a própria tela avisa que funding source
+só vale após restart). Ao voltar, o saldo do LNbits passa a ser o saldo
+real do phoenixd: essa é a vitrine do cofre.
+
+> Fora da rede local também dá — via **Tailscale** (IP `100.x` do
+> celular, mesmo passo a passo) ou clearnet atrás de uma **VPS** com
+> proxy reverso — mas nunca exponha a porta 9740 direto na internet:
+> quem tem a senha completa movimenta os fundos.
+
 ## Problemas comuns
 
 | Sintoma | Causa / solução |
